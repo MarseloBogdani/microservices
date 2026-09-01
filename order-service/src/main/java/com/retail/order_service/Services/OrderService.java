@@ -64,7 +64,7 @@ public class OrderService {
             item.setPrice(answer.price());
         }
 
-        Order myOrder = new Order(DEBUG_CUSTOMER_ID,OrderStatus.COMPLETE,orderItems);        
+        Order myOrder = new Order(userId ,OrderStatus.COMPLETE,orderItems);        
         return orderRepository.save(myOrder);
 
     }

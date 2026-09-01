@@ -111,7 +111,7 @@ public class ItemService {
 
         Item item = getItemById(id);
         
-        if (item.getStock() <= quantityToDeduct) {
+        if (item.getStock() < quantityToDeduct) {
             throw new ConflictException("Insufficient stock for item: " + item.getName() + ". Available: " + item.getStock());
         }
         

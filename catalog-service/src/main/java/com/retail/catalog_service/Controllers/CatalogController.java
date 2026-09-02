@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,6 +26,7 @@ import com.retail.catalog_service.Services.ItemService;
 import jakarta.validation.Valid;
 
 @RestController
+@Validated
 public class CatalogController {
     private final ItemService itemService;
 
@@ -76,6 +78,13 @@ public class CatalogController {
         List<DeductStockAnswer> awnser_obj = itemService.reserveStock(requests);
 
         return ResponseEntity.ok(awnser_obj);
+    }
+
+    @PostMapping("/items/correctFailedOrder")
+    public ResponseEntity<Void> correctFailedOrder(@RequestBody List<@Valid DeductStockRequest> requests) {
+        itemService.antiReserveStock(requests);
+
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/items/{id}/deduct")

@@ -38,6 +38,7 @@ public class OrderService {
         .toList();
 
         List<DeductStockAnswer> answers;
+
         try {
             answers = restClient.post()
                     .uri("/items/deduct-batch")
@@ -64,9 +65,26 @@ public class OrderService {
             item.setPrice(answer.price());
         }
 
-        Order myOrder = new Order(userId ,OrderStatus.COMPLETE,orderItems);        
-        return orderRepository.save(myOrder);
+        try {
+            Order myOrder = new Order(userId ,OrderStatus.COMPLETE,orderItems);        
+            return orderRepository.save(myOrder);
+        } catch (Exception e) {
+            onFailedToSaveOrder(orderItems);
+            throw new IllegalStateException("Could not save order", e);
+        }
 
+    }
+
+    public void onFailedToSaveOrder(List<OrderItem> orderItems) {
+        List<DeductStockRequest> requests = orderItems.stream()
+        .map(item -> new DeductStockRequest(item.getProductId(), item.getQuantity()))
+        .toList();
+
+        restClient.post()
+                .uri("/items/correctFailedOrder")
+                .body(requests)
+                .retrieve()
+                .toBodilessEntity();
     }
 
     public Page<Order> getAllOrders(Pageable pageable) {

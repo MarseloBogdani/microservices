@@ -119,6 +119,22 @@ public class ItemService {
         return itemRepository.save(item);
     }
 
+    @Transactional
+    public Item incrementStock(Integer id, Integer quantityToIncrement){
+        if (quantityToIncrement == null || quantityToIncrement <= 0) {
+            throw new IllegalArgumentException("Increment quantity must be a positive integer");
+        }
+
+        if(id == null || id <=0){
+            throw new IllegalArgumentException("id must be a positive integer");
+        }
+
+        Item item = getItemById(id);
+
+        item.setStock(item.getStock() + quantityToIncrement);
+        return itemRepository.save(item);
+    }
+
     public Integer getStockById(Integer id) {
         if(id == null || id <=0){
             throw new IllegalArgumentException("id must be a positive integer");
@@ -147,5 +163,12 @@ public class ItemService {
         }
 
         return awnser_obj;
+    }
+
+    @Transactional
+    public void antiReserveStock(List<DeductStockRequest> OrderItemData) {
+        for(DeductStockRequest request: OrderItemData){
+            incrementStock(request.productId(),request.quantity());
+        }
     }
 }
